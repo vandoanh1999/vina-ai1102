@@ -1,0 +1,9 @@
+{
+  "name": "OmniOpt AI: Universal Optimization Engine",
+  "description": "A production-grade self-improving AI framework for evolutionary algorithm discovery and hyperparameter optimization.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone",
+    "geolocation"
+  ]
+}

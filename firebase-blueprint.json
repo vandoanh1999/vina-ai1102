@@ -1,0 +1,48 @@
+{
+  "entities": {
+    "OptimizationLesson": {
+      "title": "Optimization Lesson",
+      "description": "A core lesson learned from the evolutionary optimization process.",
+      "type": "object",
+      "properties": {
+        "domain": { "type": "string", "description": "The scientific domain (e.g., Physics, Math)." },
+        "lesson": { "type": "string", "description": "The actual lesson or insight." },
+        "pattern": { "type": "string", "description": "The optimization pattern identified." },
+        "impact": { "type": "string", "description": "The estimated performance impact." },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "generation": { "type": "integer" },
+        "authorUid": { "type": "string" }
+      },
+      "required": ["domain", "lesson", "pattern", "timestamp", "authorUid"]
+    },
+    "AlgorithmVariant": {
+      "title": "Algorithm Variant",
+      "description": "A specific version of an algorithm generated during evolution.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "code": { "type": "string" },
+        "efficiency": { "type": "number" },
+        "memory": { "type": "number" },
+        "complexity": { "type": "string" },
+        "parallelism": { "type": "number" },
+        "score": { "type": "number" },
+        "generation": { "type": "integer" },
+        "domain": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "authorUid": { "type": "string" }
+      },
+      "required": ["name", "code", "score", "generation", "domain", "timestamp", "authorUid"]
+    }
+  },
+  "firestore": {
+    "/lessons/{lessonId}": {
+      "schema": { "$ref": "OptimizationLesson" },
+      "description": "Collection of optimization lessons."
+    },
+    "/variants/{variantId}": {
+      "schema": { "$ref": "AlgorithmVariant" },
+      "description": "Collection of evolved algorithm variants."
+    }
+  }
+}

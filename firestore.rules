@@ -1,0 +1,92 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: lessons
+    // Fields:
+    //   - domain: string (required)
+    //   - lesson: string (required)
+    //   - pattern: string (required)
+    //   - impact: string (optional)
+    //   - timestamp: string (required, ISO 8601)
+    //   - generation: number (optional)
+    //
+    // Collection: variants
+    // Fields:
+    //   - name: string (required)
+    //   - code: string (required)
+    //   - efficiency: number (optional)
+    //   - memory: number (optional)
+    //   - complexity: string (optional)
+    //   - parallelism: number (optional)
+    //   - score: number (required)
+    //   - generation: number (required)
+    //   - domain: string (required)
+    //   - timestamp: string (required, ISO 8601)
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() &&
+        (get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin' ||
+          (request.auth.token.email == "doanhvanpham48@gmail.com" && request.auth.token.email_verified == true));
+    }
+
+    function isValidLesson(data) {
+      return data.keys().hasAll(['domain', 'lesson', 'pattern', 'timestamp', 'authorUid']) &&
+             data.domain is string && data.domain.size() < 100 &&
+             data.lesson is string && data.lesson.size() < 2000 &&
+             data.pattern is string && data.pattern.size() < 500 &&
+             data.timestamp is string &&
+             data.authorUid is string && data.authorUid.size() < 100;
+    }
+
+    function isValidVariant(data) {
+      return data.keys().hasAll(['name', 'code', 'score', 'generation', 'domain', 'timestamp', 'authorUid']) &&
+             data.name is string && data.name.size() < 200 &&
+             data.code is string && data.code.size() < 100000 &&
+             data.score is number &&
+             data.generation is number &&
+             data.domain is string &&
+             data.timestamp is string &&
+             data.authorUid is string && data.authorUid.size() < 100;
+    }
+
+    // ===============================================================
+    // Rules
+    // ===============================================================
+
+    match /lessons/{lessonId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() && isValidLesson(request.resource.data) && request.resource.data.authorUid == request.auth.uid;
+      allow update: if isAdmin() && isValidLesson(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    match /test/connection {
+      allow read: if true;
+    }
+
+    match /variants/{variantId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() && isValidVariant(request.resource.data) && request.resource.data.authorUid == request.auth.uid;
+      allow update: if isAdmin() && isValidVariant(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    match /users/{userId} {
+      allow read: if isAuthenticated() && (request.auth.uid == userId || isAdmin());
+      allow write: if isAdmin();
+    }
+  }
+}
